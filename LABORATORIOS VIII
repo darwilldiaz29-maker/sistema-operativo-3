@@ -1,0 +1,75 @@
+PRACTICA 1
+
+apt update
+apt install -y docker.io
+systemctl enable --now docker
+docker --version
+docker pull nginx
+docker images
+mkdir -p /home/website
+echo "<h1>darwill diaz - 20260857</h1>" > /home/website/index.html
+docker run -d --name web-nginx -p 8888:80 -v /home/website:/usr/share/nginx/html nginx
+docker ps
+docker ps -a
+docker volume ls
+
+
+PRACTICA 2
+
+docker pull portainer/portainer-ce:latest
+docker images
+docker volume create portainer_data
+docker volume ls
+docker run -d -p 8000:8000 -p 9000:9000 -p 9443:9443 --name portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest
+docker ps
+docker restart portainer
+docker logs portainer
+docker logs portainer 2>&1 | grep -i token
+docker ps
+docker ps -a
+
+
+PRACTICA 3
+
+docker compose version
+apt update
+apt install -y docker-compose-v2
+mkdir -p ~/wordpress
+cd ~/wordpress
+cat > docker-compose.yml <<'EOF'
+services:
+  db:
+    image: mysql:8.0
+    container_name: wp-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPass123!
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: WpPass123!
+    volumes:
+      - db_data:/var/lib/mysql
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wp-app
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: WpPass123!
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp_data:/var/www/html
+
+volumes:
+  db_data:
+  wp_data:
+EOF
+cat docker-compose.yml
+docker compose up -d
+docker compose ps
